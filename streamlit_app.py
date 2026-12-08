@@ -4,6 +4,8 @@ Run locally:  streamlit run streamlit_app.py
 Needs: streamlit, matplotlib, pandas (see requirements.txt).
 All logic lives in logic.py so it can be tested without a Streamlit runtime.
 """
+import csv
+import io
 from datetime import date
 
 import matplotlib
@@ -23,7 +25,7 @@ from logic import (
     x_ticks,
 )
 
-st.set_page_config(page_title="Days since latest AI model release", layout="wide")
+st.set_page_config(page_title="Days since latest AI model release", layout="wide", page_icon="📅")
 
 st.markdown(
     "<h1 style='font-size:clamp(30px,4.5vw,54px);font-weight:800;letter-spacing:-.02em;"
@@ -160,6 +162,17 @@ for v in views:
                  "Days since": v["days_since"], "Status": v["status"],
                  "Avg (days)": lab["avg"], f"{year} releases": v["releases"]})
 st.dataframe(rows, use_container_width=True, hide_index=True)
+_buf = io.StringIO()
+_writer = csv.DictWriter(_buf, fieldnames=list(rows[0].keys()) if rows else [])
+_writer.writeheader()
+_writer.writerows(rows)
+st.download_button(
+    "⬇ Download releases table as CSV",
+    data=_buf.getvalue().encode(),
+    file_name="ai-model-releases.csv",
+    mime="text/csv",
+    help="The leaderboard table above (filtered labs, chosen reference date).",
+)
 
 with st.expander("Sources & methodology"):
     st.markdown(
