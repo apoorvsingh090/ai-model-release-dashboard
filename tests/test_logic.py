@@ -64,6 +64,16 @@ def test_sort_orders():
     assert known_stale == sorted(known_stale, reverse=True)
 
 
+def test_sort_future_releases_sort_last():
+    meta = next(lab for lab in LABS if lab["id"] == "meta")      # latest Oct 12
+    anth = next(lab for lab in LABS if lab["id"] == "anth")      # latest Oct 7
+    ref = date(2026, 10, 11)  # meta's latest is still in the future at ref
+    assert days_since(meta, ref) == -1 and days_since(anth, ref) == 4
+    for mode in ("Freshest first", "Longest wait first"):
+        ordered = [lab["id"] for lab in sort_labs([meta, anth], mode, ref)]
+        assert ordered == ["anth", "meta"], mode
+
+
 def test_lab_view_fields():
     meta = next(lab for lab in LABS if lab["id"] == "meta")
     v = lab_view(meta, date(2026, 10, 13))

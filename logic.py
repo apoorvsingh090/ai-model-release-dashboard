@@ -71,10 +71,18 @@ def days_since(lab: dict, ref: date = REF_DEFAULT) -> int | None:
 
 
 def sort_labs(labs: list[dict], mode: str, ref: date = REF_DEFAULT) -> list[dict]:
+    # A release dated AFTER the reference date hasn't happened yet at ref:
+    # its negative days-since must sort last in both modes, exactly like an
+    # invalid date — otherwise early-2026 reference dates crown the
+    # furthest-future lab "freshest".
+    def wait(lab: dict) -> int | None:
+        ds = days_since(lab, ref)
+        return ds if (ds is not None and ds >= 0) else None
+
     if mode == "Longest wait first":
-        return sorted(labs, key=lambda lab: (days_since(lab, ref) is None, -(days_since(lab, ref) or 0)))
+        return sorted(labs, key=lambda lab: (wait(lab) is None, -(wait(lab) or 0)))
     if mode == "Freshest first":
-        return sorted(labs, key=lambda lab: (days_since(lab, ref) is None, days_since(lab, ref) or 0))
+        return sorted(labs, key=lambda lab: (wait(lab) is None, wait(lab) or 0))
     return list(labs)
 
 
