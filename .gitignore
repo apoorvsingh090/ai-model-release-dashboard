@@ -5,7 +5,8 @@ venv/
 .env
 .pytest_cache/
 .ruff_cache/
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 dist/
 build/
 *.egg-info/
