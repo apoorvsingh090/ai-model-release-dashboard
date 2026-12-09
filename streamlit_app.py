@@ -24,8 +24,10 @@ from logic import (
     timeline_points,
     x_ticks,
 )
+from ui_theme import apply_theme
 
 st.set_page_config(page_title="Days since latest AI model release", layout="wide", page_icon="📅")
+apply_theme()
 
 st.markdown(
     "<h1 style='font-size:clamp(30px,4.5vw,54px);font-weight:800;letter-spacing:-.02em;"
